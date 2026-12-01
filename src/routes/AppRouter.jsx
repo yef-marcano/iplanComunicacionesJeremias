@@ -1,5 +1,5 @@
 import { RouterProvider, createHashRouter } from "react-router-dom";
-import { Login, Archivadas, Programadas, NuevaComunicacion, SessionExpirada} from 'pages';
+import { Login, Archivadas, Programadas, NuevaComunicacion, NuevaNovedad, SessionExpirada} from 'pages';
 import { Home, Layout } from "layouts";
 import { PrivateRoutes } from "router";
 
@@ -23,6 +23,10 @@ const router = createHashRouter([
             index: true,
             path: "home",
             element: <NuevaComunicacion />,  // ← Por defecto en /home
+          },
+          {
+            path: "novedades",
+            element: <NuevaNovedad />,
           },
           {
             path: "archivadas",

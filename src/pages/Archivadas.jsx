@@ -1,18 +1,95 @@
-import { Notificacion } from 'components'
+import { Notificacion, Novedad } from 'components'
 import { useEffect } from 'react';
 import { useDispatch } from "react-redux";
-import { getNotificaciones } from 'store';
+import { getNotificaciones, getNovedades } from 'store';
 import {useSelector} from 'react-redux';
-import { Loader } from 'componentesUI';
+import { Loader, Select } from 'componentesUI';
 import ReactPaginate from 'react-paginate';
 import { useState } from 'react';
 
+const filtroOptions = [
+    { value: 'notificaciones', label: 'Notificaciones generales' },
+    { value: 'novedades', label: 'Novedades empresas' },
+];
+
 export const Archivadas = () => {
+    const [filtro, setFiltro] = useState('notificaciones');
+
+	return (<div className='bg-white flex-1 p-[16px] rounded-[12px] mr-0 xl:mr-[124px] flex flex-col gap-[16px]'>
+            
+			<div className='border-b-[1px] border-secondary'>
+				<p className='text-secondary texto_18_800'>Archivo de comunicaciones</p>
+			</div>
+
+            {/* FILTRO */}
+            <div className='flex items-end gap-[12px] max-w-[450px]'>
+                <Select
+                    field={{ name: 'filtro', value: filtro, onChange: e => setFiltro(e.target.value) }}
+                    label='Mostrar'>
+                    {filtroOptions.map(option => (
+                        <option key={option.value} value={option.value}>
+                            {option.label}
+                        </option>
+                    ))}
+                </Select>
+            </div>
+
+            {filtro === 'novedades'
+                ? <ListaNovedades />
+                : <ListaNotificaciones />
+            }
+		</div>
+	);
+};
+
+/* Estados compartidos por las dos listas */
+const Cargando = () => (
+    <div className='p-[8px] flex flex-col items-center justify-center rounded-[12px] gap-[8px]'>
+        <Loader color="#FF006E"/>
+        <p className='text-primary texto_20_600'> Cargando... </p>
+    </div>
+);
+
+const SinResultados = ({ texto }) => (
+    <div className='bg-bg_primary p-[8px] flex items-center justify-center rounded-[12px] gap-[8px]'>
+        <p className='text-secondary texto_20_600'> {texto} </p>
+    </div>
+);
+
+const ErrorCarga = ({ texto }) => (
+    <div className='flex items-center justify-center p-[8px] rounded-[12px] bg-[#FF8661] gap-[8px]'>
+        <span className='material-symbols-outlined text-white'>sentiment_sad</span> 
+        <p className='text-white texto_20_600'> {texto} </p>
+    </div>
+);
+
+const Paginador = ({ pageCount, paginaActual, setPaginaActual }) => (
+    <ReactPaginate
+        breakLabel="..."
+        nextLabel="Siguiente >"
+        previousLabel="< Anterior"
+        onPageChange={event => setPaginaActual(event.selected)}
+        pageRangeDisplayed={2}
+        marginPagesDisplayed={1}
+        pageCount={pageCount}
+        forcePage={paginaActual}
+        containerClassName="flex gap-2 justify-center mt-4 flex-wrap"
+        activeClassName="bg-primary text-white rounded"
+        pageClassName="px-3 py-1 rounded bg-gray-200 texto_16_800 text-subtitle"
+        previousClassName="px-3 py-1 rounded bg-gray-200 texto_16_800 text-subtitle"
+        nextClassName="px-3 py-1 rounded bg-gray-200 texto_16_800 text-subtitle"
+        breakClassName="px-2 py-1 texto_16_800 text-subtitle"
+    />
+);
+
+const notificacionesPorPagina = 10; // Cambiá este valor si querés más/menos por página
+
+/* NOTIFICACIONES GENERALES (lo que ya existía) */
+const ListaNotificaciones = () => {
     const dispatch = useDispatch();
     const { notificaciones, isLoadingNotificaciones } = useSelector((state) => state.notificaciones);
 
     const [paginaActual, setPaginaActual] = useState(0);
-    const notificacionesPorPagina = 10; // Cambiá este valor si querés más/menos por página
     
     const offset = paginaActual * notificacionesPorPagina;
     const notificacionesPagina = notificaciones.slice(offset, offset + notificacionesPorPagina);
@@ -22,44 +99,14 @@ export const Archivadas = () => {
         dispatch(getNotificaciones('archivadas'))
     }, []);
 
+	if (isLoadingNotificaciones) return <Cargando />;
 
-	if (isLoadingNotificaciones)
-		return (
-              <div className='bg-white h-[150px] flex-1 p-[16px] rounded-[12px] mr-0 xl:mr-[124px] flex flex-col gap-[16px]'>
-				<div className='p-[8px] flex flex-col items-center justify-center rounded-[12px] gap-[8px]'>
-                    <Loader color="#FF006E"/>
-                    <p className='text-primary texto_20_600'> Cargando... </p>
-                </div>
-			</div>
-		
-        )
+    if(notificaciones === 'error') return <ErrorCarga texto='Error al cargar las notificaciones archivadas' />;
 
-    if(notificaciones.length === 0) {
-        return <div className='bg-white h-[150px] flex-1 p-[16px] rounded-[12px] mr-0 xl:mr-[124px] flex flex-col gap-[16px]'>
-            <div className='bg-bg_primary p-[8px] flex items-center justify-center rounded-[12px] gap-[8px]'>
-			    <p className='text-secondary texto_20_600'> No hay notificaciones archivadas </p>
-		    </div>
-        </div>;
-    }
+    if(notificaciones.length === 0) return <SinResultados texto='No hay notificaciones archivadas' />;
 
-    if(notificaciones === 'error') {
-        return <div className='bg-white h-[150px] flex-1 p-[16px] rounded-[12px] mr-0 xl:mr-[124px] flex flex-col gap-[16px]'>
-            
-          
-            <div className='flex items-center justify-center p-[8px] rounded-[12px] bg-[#FF8661] gap-[8px]'>
-                <span className='material-symbols-outlined text-white'>sentiment_sad</span> 
-			    <p className='text-white texto_20_600'> Error al cargar las notificaciones archivadas </p>
-		    </div>
-        
-        </div>;
-    }
-
-	return (<div className='bg-white flex-1 p-[16px] rounded-[12px] mr-0 xl:mr-[124px] flex flex-col gap-[16px]'>
-            
-			<div className='border-b-[1px] border-secondary'>
-				<p className='text-secondary texto_18_800'>Archivo de comunicaciones</p>
-			</div>
-            
+	return (
+        <>
             <section className="flex flex-col w-full text-bg_secondary">
                 {
                     notificacionesPagina.map((notificacion, index) => (
@@ -87,23 +134,51 @@ export const Archivadas = () => {
 
             {/* Paginador */}
             {pageCount > 1 && (
-                <ReactPaginate
-                    breakLabel="..."
-                    nextLabel="Siguiente >"
-                    previousLabel="< Anterior"
-                    onPageChange={event => setPaginaActual(event.selected)}
-                    pageRangeDisplayed={2}
-                    marginPagesDisplayed={1}
-                    pageCount={pageCount}
-                    forcePage={paginaActual}
-                    containerClassName="flex gap-2 justify-center mt-4 flex-wrap"
-                    activeClassName="bg-primary text-white rounded"
-                    pageClassName="px-3 py-1 rounded bg-gray-200 texto_16_800 text-subtitle"
-                    previousClassName="px-3 py-1 rounded bg-gray-200 texto_16_800 text-subtitle"
-                    nextClassName="px-3 py-1 rounded bg-gray-200 texto_16_800 text-subtitle"
-                    breakClassName="px-2 py-1 texto_16_800 text-subtitle"
-                />
+                <Paginador pageCount={pageCount} paginaActual={paginaActual} setPaginaActual={setPaginaActual} />
             )}
-		</div>
+        </>
 	);
+};
+
+/* NOVEDADES EMPRESAS (listar.php con filtro=enviadas) */
+const ListaNovedades = () => {
+    const dispatch = useDispatch();
+    const { novedades, isLoadingNovedades } = useSelector((state) => state.novedades);
+
+    const [paginaActual, setPaginaActual] = useState(0);
+
+    const offset = paginaActual * notificacionesPorPagina;
+    const novedadesPagina = novedades.slice(offset, offset + notificacionesPorPagina);
+    const pageCount = Math.ceil(novedades.length / notificacionesPorPagina);
+
+    useEffect(() => {
+        dispatch(getNovedades('enviadas'));
+    }, []);
+
+    if (isLoadingNovedades) return <Cargando />;
+
+    if (novedades === 'error') return <ErrorCarga texto='Error al cargar las novedades enviadas' />;
+
+    if (novedades.length === 0) return <SinResultados texto='No hay novedades enviadas' />;
+
+    return (
+        <>
+            <section className="flex flex-col w-full text-bg_secondary">
+                {
+                    novedadesPagina.map((novedad, index) => (
+                        <Novedad
+                            index={index + 1}
+                            novedad={novedad}
+                            key={novedad.id ?? offset + index}
+                        />
+                    ))
+                }
+            </section>
+
+            {/* Paginador */}
+            {pageCount > 1 && (
+                <Paginador pageCount={pageCount} paginaActual={paginaActual} setPaginaActual={setPaginaActual} />
+            )}
+        </>
+    );
 };

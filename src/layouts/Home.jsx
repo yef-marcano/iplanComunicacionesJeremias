@@ -59,6 +59,16 @@ export const Home = () => {
 						<div className='bg-bg_secondary h-[1px] w-full'></div>
 
 						<Link
+							to='/novedades'
+							className={`cursor-pointer hover:opacity-80 ${
+							location.pathname === '/novedades' ? 'text-secondary texto_16_600 uppercase' : 'text-tertiary texto_16_500'
+							}`}>
+							Novedades empresas
+						</Link>
+
+						<div className='bg-bg_secondary h-[1px] w-full'></div>
+
+						<Link
 							to='/programadas'
 							className={` cursor-pointer hover:opacity-80 ${
 							location.pathname === '/programadas' ? 'text-secondary texto_16_600 uppercase' : 'text-tertiary texto_16_500'

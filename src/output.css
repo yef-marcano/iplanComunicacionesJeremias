@@ -660,6 +660,14 @@ video {
   line-height: 1.5;
 }
 
+.texto_12_800 {
+  font-family: Inter, sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  font-style: normal;
+  line-height: 1.5;
+}
+
 .texto_12_500 {
   font-family: Inter, sans-serif;
   font-size: 12px;
@@ -782,6 +790,10 @@ video {
   height: 1px;
 }
 
+.h-\[32px\] {
+  height: 32px;
+}
+
 .h-\[34px\] {
   height: 34px;
 }
@@ -854,6 +866,10 @@ video {
   width: 40px;
 }
 
+.w-\[44px\] {
+  width: 44px;
+}
+
 .w-\[55px\] {
   width: 55px;
 }
@@ -870,20 +886,28 @@ video {
   width: 100%;
 }
 
-.max-w-\[1360px\] {
-  max-width: 1360px;
+.min-w-0 {
+  min-width: 0px;
 }
 
-.max-w-\[400px\] {
-  max-width: 400px;
+.max-w-\[1360px\] {
+  max-width: 1360px;
 }
 
 .max-w-\[450px\] {
   max-width: 450px;
 }
 
+.max-w-\[560px\] {
+  max-width: 560px;
+}
+
 .flex-1 {
   flex: 1 1 0%;
+}
+
+.shrink-0 {
+  flex-shrink: 0;
 }
 
 .translate-x-1 {
@@ -980,8 +1004,20 @@ video {
   gap: 24px;
 }
 
+.gap-\[4px\] {
+  gap: 4px;
+}
+
 .gap-\[8px\] {
   gap: 8px;
+}
+
+.whitespace-pre-line {
+  white-space: pre-line;
+}
+
+.break-words {
+  overflow-wrap: break-word;
 }
 
 .rounded {
@@ -1018,6 +1054,10 @@ video {
 
 .border {
   border-width: 1px;
+}
+
+.border-0 {
+  border-width: 0px;
 }
 
 .border-\[1px\] {
@@ -1103,9 +1143,17 @@ video {
   background-color: rgb(123 130 140 / var(--tw-bg-opacity, 1));
 }
 
+.bg-transparent {
+  background-color: transparent;
+}
+
 .bg-white {
   --tw-bg-opacity: 1;
   background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));
+}
+
+.p-0 {
+  padding: 0px;
 }
 
 .p-4 {
@@ -1159,6 +1207,11 @@ video {
   padding-right: 24px;
 }
 
+.px-\[8px\] {
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
 .py-1 {
   padding-top: 0.25rem;
   padding-bottom: 0.25rem;
@@ -1167,6 +1220,11 @@ video {
 .py-6 {
   padding-top: 1.5rem;
   padding-bottom: 1.5rem;
+}
+
+.py-\[2px\] {
+  padding-top: 2px;
+  padding-bottom: 2px;
 }
 
 .py-\[8px\] {
@@ -1196,6 +1254,10 @@ video {
 
 .pl-\[12px\] {
   padding-left: 12px;
+}
+
+.pl-\[6px\] {
+  padding-left: 6px;
 }
 
 .pr-\[12px\] {
@@ -1499,6 +1561,10 @@ html {
 
   .xl\:w-\[160px\] {
     width: 160px;
+  }
+
+  .xl\:w-\[230px\] {
+    width: 230px;
   }
 
   .xl\:w-\[400px\] {

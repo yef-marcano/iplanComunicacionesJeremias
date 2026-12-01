@@ -1,6 +1,7 @@
 import { configureStore } from '@reduxjs/toolkit';
 import { authSlice, notificacionesSlice, updateNotificacionesSlice, deleteNotificacionesSlice  } from 'store';
 import { saveComunicacionSlice } from "./slices/saveComunicacion";
+import { novedadesSlice } from "./slices/novedades";
 
 import './slices';
 
@@ -12,6 +13,7 @@ export const store = configureStore({
 		notificaciones: notificacionesSlice.reducer,
 		saveComunicacion: saveComunicacionSlice.reducer,
 		updateNotificaciones: updateNotificacionesSlice.reducer,
-		deleteNotificaciones: deleteNotificacionesSlice.reducer
+		deleteNotificaciones: deleteNotificacionesSlice.reducer,
+		novedades: novedadesSlice.reducer
 	},
 });
