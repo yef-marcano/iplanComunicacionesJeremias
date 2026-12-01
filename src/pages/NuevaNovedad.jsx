@@ -1,4 +1,4 @@
-import { TarjetaNovedad } from 'components';
+import { TarjetaNovedad, tiposNovedad } from 'components';
 import { ErrorMessage, Field, Form, Formik } from 'formik';
 import { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -115,6 +115,7 @@ const FormularioNovedad = ({ reiniciarFormulario, setBtnVolverVisible }) => {
 
 	// 🎯 VALORES INICIALES
 	const initialValues = {
+		tipo: '',
 		titulo: '',
 		descripcion: '',
 		icono: '',
@@ -127,6 +128,9 @@ const FormularioNovedad = ({ reiniciarFormulario, setBtnVolverVisible }) => {
 	};
 
 	const validationSchema = Yup.object({
+		tipo: Yup.string()
+			.oneOf(tiposNovedad, 'Tipo inválido')
+			.required('Seleccioná un tipo'),
 		titulo: Yup.string()
 			.trim()
 			.min(2, 'Mínimo 2 caracteres')
@@ -236,6 +240,36 @@ const FormularioNovedad = ({ reiniciarFormulario, setBtnVolverVisible }) => {
 							<div className='pb-[12px] border-b-[1px] border-tertiary'>
 								<p className='text-primary texto_20_500'>Novedad empresas</p>
 							</div>
+
+							{/** TIPO */}
+							<div className='relative max-w-[450px]'>
+								<div className='flex items-end gap-[12px]'>
+									<Field name='tipo'>
+										{({ field }) => (
+											<Select
+												field={field}
+												label='Tipo de novedad'>
+												<option value=''>
+													Seleccionar...
+												</option>
+												{tiposNovedad.map(tipo => (
+													<option key={tipo} value={tipo}>
+														{tipo}
+													</option>
+												))}
+											</Select>
+										)}
+									</Field>
+								</div>
+
+								<ErrorMessage
+									name='tipo'
+									component='span'
+									className='text-red-500 text-sm absolute left-[12px]'
+								/>
+							</div>
+
+							<div className='flex flex-col'></div>
 
 							{/** TÍTULO */}
 							<div className='w-[100%] relative'>
@@ -579,6 +613,7 @@ export const PreviewNovedad = ({
 		// Crear FormData completo al momento del envío
 		const completeFormData = new FormData();
 
+		completeFormData.append('tipo', values.tipo);
 		completeFormData.append('titulo', sanitizeData(values.titulo));
 		completeFormData.append('descripcion', sanitizeData(values.descripcion));
 		completeFormData.append('icono', values.icono);
@@ -621,7 +656,7 @@ export const PreviewNovedad = ({
 
 					<div className='pb-[8px] mb-[8px]'>
 						<p className='text-primary texto_20_500'>
-							Resumen: Novedad empresas
+							Resumen: Novedad empresas · {values.tipo}
 						</p>
 					</div>
 

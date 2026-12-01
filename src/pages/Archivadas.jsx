@@ -1,4 +1,4 @@
-import { Notificacion, Novedad } from 'components'
+import { Notificacion, Novedad, tiposNovedad } from 'components'
 import { useEffect } from 'react';
 import { useDispatch } from "react-redux";
 import { getNotificaciones, getNovedades } from 'store';
@@ -14,6 +14,7 @@ const filtroOptions = [
 
 export const Archivadas = () => {
     const [filtro, setFiltro] = useState('notificaciones');
+    const [tipoNovedad, setTipoNovedad] = useState(''); // '' = todos los tipos
 
 	return (<div className='bg-white flex-1 p-[16px] rounded-[12px] mr-0 xl:mr-[124px] flex flex-col gap-[16px]'>
             
@@ -21,21 +22,38 @@ export const Archivadas = () => {
 				<p className='text-secondary texto_18_800'>Archivo de comunicaciones</p>
 			</div>
 
-            {/* FILTRO */}
-            <div className='flex items-end gap-[12px] max-w-[450px]'>
-                <Select
-                    field={{ name: 'filtro', value: filtro, onChange: e => setFiltro(e.target.value) }}
-                    label='Mostrar'>
-                    {filtroOptions.map(option => (
-                        <option key={option.value} value={option.value}>
-                            {option.label}
-                        </option>
-                    ))}
-                </Select>
+            {/* FILTROS */}
+            <div className='flex flex-col lg:flex-row lg:items-end gap-[12px]'>
+                <div className='w-full lg:w-[450px]'>
+                    <Select
+                        field={{ name: 'filtro', value: filtro, onChange: e => setFiltro(e.target.value) }}
+                        label='Mostrar'>
+                        {filtroOptions.map(option => (
+                            <option key={option.value} value={option.value}>
+                                {option.label}
+                            </option>
+                        ))}
+                    </Select>
+                </div>
+
+                {filtro === 'novedades' && (
+                    <div className='w-full lg:w-[300px]'>
+                        <Select
+                            field={{ name: 'tipoNovedad', value: tipoNovedad, onChange: e => setTipoNovedad(e.target.value) }}
+                            label='Tipo'>
+                            <option value=''>Todos los tipos</option>
+                            {tiposNovedad.map(tipo => (
+                                <option key={tipo} value={tipo}>
+                                    {tipo}
+                                </option>
+                            ))}
+                        </Select>
+                    </div>
+                )}
             </div>
 
             {filtro === 'novedades'
-                ? <ListaNovedades />
+                ? <ListaNovedades tipo={tipoNovedad} />
                 : <ListaNotificaciones />
             }
 		</div>
@@ -141,7 +159,7 @@ const ListaNotificaciones = () => {
 };
 
 /* NOVEDADES EMPRESAS (listar.php con filtro=enviadas) */
-const ListaNovedades = () => {
+const ListaNovedades = ({ tipo = '' }) => {
     const dispatch = useDispatch();
     const { novedades, isLoadingNovedades } = useSelector((state) => state.novedades);
 
@@ -152,14 +170,15 @@ const ListaNovedades = () => {
     const pageCount = Math.ceil(novedades.length / notificacionesPorPagina);
 
     useEffect(() => {
-        dispatch(getNovedades('enviadas'));
-    }, []);
+        setPaginaActual(0);
+        dispatch(getNovedades('enviadas', tipo));
+    }, [tipo]);
 
     if (isLoadingNovedades) return <Cargando />;
 
     if (novedades === 'error') return <ErrorCarga texto='Error al cargar las novedades enviadas' />;
 
-    if (novedades.length === 0) return <SinResultados texto='No hay novedades enviadas' />;
+    if (novedades.length === 0) return <SinResultados texto={tipo ? `No hay novedades enviadas de tipo ${tipo}` : 'No hay novedades enviadas'} />;
 
     return (
         <>

@@ -19,13 +19,17 @@ const esSesionVencida = (error) => {
 };
 
 // filtro: enviadas | vigentes | borradores | programadas | vencidas (el panel usa "enviadas")
-export const getNovedades = (filtro = 'enviadas') => {
+// tipo (opcional): Lanzamientos | Promociones | Mantenimientos. Vacío = todos
+export const getNovedades = (filtro = 'enviadas', tipo = '') => {
     return async (dispatch) => {
 
         dispatch(starLoadingNovedades(true));
 
         const formData = new FormData();
         formData.append('filtro', filtro);
+        if (tipo) {
+            formData.append('tipo', tipo);
+        }
 
         let config = {
             method: 'post', // Todo por POST, también para leer (pedido del pentest)

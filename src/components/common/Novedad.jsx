@@ -2,6 +2,9 @@ import { BASE } from "env";
 
 import { TarjetaNovedad } from './TarjetaNovedad';
 
+// Valores exactos que acepta el back (create.php / listar.php)
+export const tiposNovedad = ['Lanzamientos', 'Promociones', 'Mantenimientos'];
+
 // "2026-11-27 00:00:00" -> "2026-11-27" | "2026-11-27 09:30:00" -> "2026-11-27 09:30"
 const formatearFecha = (fecha) => {
 	if (!fecha) return '';
@@ -34,6 +37,11 @@ export const Novedad = ({ index, novedad }) => {
 					<p className='flex items-center gap-3'>
 						<span className='material-symbols-outlined'>id_card</span> {novedad.creador_usuario_ldap}
 					</p>
+					{novedad.tipo && (
+						<>
+							| <p className='text-secondary texto_16_800 uppercase'> {novedad.tipo} </p>
+						</>
+					)}
 					{novedad.situacion && (
 						<>
 							| <p className='text-secondary texto_16_800 uppercase'> {novedad.situacion} </p>
