@@ -754,6 +754,10 @@ video {
   margin-top: 16px;
 }
 
+.mt-\[4px\] {
+  margin-top: 4px;
+}
+
 .flex {
   display: flex;
 }
@@ -878,8 +882,17 @@ video {
   width: 58px;
 }
 
+.w-\[80px\] {
+  width: 80px;
+}
+
 .w-\[99\%\] {
   width: 99%;
+}
+
+.w-fit {
+  width: -moz-fit-content;
+  width: fit-content;
 }
 
 .w-full {
@@ -896,6 +909,10 @@ video {
 
 .max-w-\[450px\] {
   max-width: 450px;
+}
+
+.max-w-\[460px\] {
+  max-width: 460px;
 }
 
 .max-w-\[560px\] {
@@ -992,6 +1009,10 @@ video {
   gap: 1rem;
 }
 
+.gap-\[10px\] {
+  gap: 10px;
+}
+
 .gap-\[12px\] {
   gap: 12px;
 }
@@ -1002,6 +1023,10 @@ video {
 
 .gap-\[24px\] {
   gap: 24px;
+}
+
+.gap-\[2px\] {
+  gap: 2px;
 }
 
 .gap-\[4px\] {
@@ -1062,6 +1087,10 @@ video {
 
 .border-\[1px\] {
   border-width: 1px;
+}
+
+.border-\[2px\] {
+  border-width: 2px;
 }
 
 .border-b-\[1px\] {
@@ -1160,12 +1189,24 @@ video {
   padding: 1rem;
 }
 
+.p-\[12px\] {
+  padding: 12px;
+}
+
+.p-\[14px\] {
+  padding: 14px;
+}
+
 .p-\[16px\] {
   padding: 16px;
 }
 
 .p-\[5px\] {
   padding: 5px;
+}
+
+.p-\[6px\] {
+  padding: 6px;
 }
 
 .p-\[8px\] {
@@ -1197,6 +1238,11 @@ video {
   padding-right: 12px;
 }
 
+.px-\[14px\] {
+  padding-left: 14px;
+  padding-right: 14px;
+}
+
 .px-\[1px\] {
   padding-left: 1px;
   padding-right: 1px;
@@ -1225,6 +1271,11 @@ video {
 .py-\[2px\] {
   padding-top: 2px;
   padding-bottom: 2px;
+}
+
+.py-\[6px\] {
+  padding-top: 6px;
+  padding-bottom: 6px;
 }
 
 .py-\[8px\] {
@@ -1312,6 +1363,10 @@ video {
   font-family: Lato, sans-serif;
 }
 
+.\!text-\[22px\] {
+  font-size: 22px !important;
+}
+
 .text-\[30px\] {
   font-size: 30px;
 }
@@ -1330,6 +1385,10 @@ video {
   font-weight: 300;
 }
 
+.font-\[700\] {
+  font-weight: 700;
+}
+
 .font-bold {
   font-weight: 700;
 }
@@ -1340,6 +1399,11 @@ video {
 
 .italic {
   font-style: italic;
+}
+
+.text-\[\#E5006D\] {
+  --tw-text-opacity: 1;
+  color: rgb(229 0 109 / var(--tw-text-opacity, 1));
 }
 
 .text-bg_secondary {
@@ -1483,6 +1547,15 @@ html {
   overflow-y: scroll;
 }
 
+/* Emoji del ícono de novedades (igual que .novedad__emoji del portal miiplanempresas) */
+
+.novedad__emoji {
+  font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif;
+  font-size: 28px;
+  font-weight: normal;
+  line-height: 1;
+}
+
 .placeholder\:text-tertiary::-moz-placeholder {
   --tw-text-opacity: 1;
   color: rgb(123 130 140 / var(--tw-text-opacity, 1));
@@ -1571,6 +1644,10 @@ html {
     height: 93px;
   }
 
+  .xl\:w-1\/2 {
+    width: 50%;
+  }
+
   .xl\:w-\[160px\] {
     width: 160px;
   }
@@ -1581,6 +1658,10 @@ html {
 
   .xl\:w-\[400px\] {
     width: 400px;
+  }
+
+  .xl\:w-\[450px\] {
+    width: 450px;
   }
 
   .xl\:w-auto {

@@ -1,4 +1,4 @@
-import { TarjetaNovedad, tiposNovedad } from 'components';
+import { TarjetaInicio, TarjetaNovedad, disenosOfertaCard, obtenerEmoji, tiposNovedad } from 'components';
 import { ErrorMessage, Field, Form, Formik } from 'formik';
 import { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -15,34 +15,36 @@ import {
 	Select
 } from 'componentesUI';
 
-/* Íconos de Material Symbols disponibles para la tarjeta (minúsculas, números y "_") */
+/* Íconos disponibles: solo los que el portal sabe mostrar (mapaEmojis en TarjetaNovedad.jsx).
+   Al back se manda el nombre (ej. smart_toy); el portal lo muestra como emoji. */
 const iconOptions = [
 	{ value: 'smart_toy', label: 'Asistente / bot' },
 	{ value: 'campaign', label: 'Anuncio' },
 	{ value: 'bolt', label: 'Rayo' },
-	{ value: 'new_releases', label: 'Nuevo' },
+	{ value: 'notifications', label: 'Aviso' },
 	{ value: 'celebration', label: 'Celebración' },
 	{ value: 'rocket_launch', label: 'Lanzamiento' },
+	{ value: 'new_releases', label: 'Nuevo' },
 	{ value: 'star', label: 'Destacado' },
 	{ value: 'info', label: 'Información' },
-	{ value: 'notifications', label: 'Aviso' },
 	{ value: 'lightbulb', label: 'Idea / tip' },
-	{ value: 'verified', label: 'Verificado' },
+	{ value: 'check_circle', label: 'Confirmado' },
 	{ value: 'warning', label: 'Advertencia' },
 	{ value: 'construction', label: 'Mantenimiento' },
 	{ value: 'build', label: 'Herramientas' },
+	{ value: 'engineering', label: 'Ingeniería' },
+	{ value: 'update', label: 'Actualización' },
 	{ value: 'speed', label: 'Velocidad' },
 	{ value: 'wifi', label: 'WiFi' },
-	{ value: 'router', label: 'Router' },
-	{ value: 'cloud', label: 'Cloud' },
-	{ value: 'dns', label: 'Servidores' },
+	{ value: 'language', label: 'Web' },
 	{ value: 'security', label: 'Seguridad' },
 	{ value: 'support_agent', label: 'Soporte' },
-	{ value: 'phone_in_talk', label: 'Telefonía' },
-	{ value: 'handshake', label: 'Acuerdo' },
-	{ value: 'local_offer', label: 'Promoción' },
+	{ value: 'phone', label: 'Teléfono' },
+	{ value: 'email', label: 'Email' },
+	{ value: 'sell', label: 'Precio / venta' },
+	{ value: 'card_giftcard', label: 'Regalo' },
 	{ value: 'payments', label: 'Pagos' },
-	{ value: 'receipt_long', label: 'Facturación' },
+	{ value: 'description', label: 'Documento' },
 	{ value: 'event', label: 'Evento' },
 	{ value: 'schedule', label: 'Horario' },
 ];
@@ -53,6 +55,7 @@ const COLOR_BORDE_DEFAULT = '#FFC2DC';
 const maxLengthTitulo = 150;
 const maxLengthDescripcion = 500;
 const maxLengthEtiqueta = 30;
+const maxLengthTarjeta = 200;
 
 const getTodayDate = () => {
 	const today = new Date();
@@ -116,6 +119,7 @@ const FormularioNovedad = ({ reiniciarFormulario, setBtnVolverVisible }) => {
 	// 🎯 VALORES INICIALES
 	const initialValues = {
 		tipo: '',
+		boton: false, // ¿Tiene botón de PatricIA?
 		titulo: '',
 		descripcion: '',
 		icono: '',
@@ -125,6 +129,10 @@ const FormularioNovedad = ({ reiniciarFormulario, setBtnVolverVisible }) => {
 		fechaDesde: `${getTodayDate()}T00:00`,
 		fechaHasta: '',
 		listadoDistribuccion: '',
+		// Tarjeta personalizada del Inicio (opcional)
+		tarjetaInicio: false,
+		ofertaCard: 1,
+		tarjetaDescripcion: '',
 	};
 
 	const validationSchema = Yup.object({
@@ -142,7 +150,7 @@ const FormularioNovedad = ({ reiniciarFormulario, setBtnVolverVisible }) => {
 			.test('sin-html', 'No se permite HTML', value => !/<[^>]*>/.test(value || ''))
 			.required('Ingresá una descripción'),
 		icono: Yup.string()
-			.matches(/^[a-z0-9_]+$/, 'Ícono inválido')
+			.oneOf(iconOptions.map(option => option.value), 'Ícono inválido')
 			.required('Seleccioná un ícono'),
 		colorFondo: Yup.string()
 			.matches(/^#[0-9A-Fa-f]{6}$/, 'Color inválido')
@@ -166,6 +174,16 @@ const FormularioNovedad = ({ reiniciarFormulario, setBtnVolverVisible }) => {
 				return new Date(value) >= new Date(fechaDesde); // Mayor o IGUAL
 			}),
 		listadoDistribuccion: Yup.string().required('Debés adjuntar un archivo'),
+		ofertaCard: Yup.number()
+			.oneOf(disenosOfertaCard.map(diseno => diseno.value), 'Diseño inválido'),
+		tarjetaDescripcion: Yup.string()
+			.test('tarjeta-requerida', 'Ingresá la descripción de la tarjeta', function (value) {
+				// Solo es obligatoria si se activó la tarjeta del Inicio
+				if (!this.parent.tarjetaInicio) return true;
+				return !!(value && value.trim().length > 0);
+			})
+			.max(maxLengthTarjeta, `Máximo ${maxLengthTarjeta} caracteres`)
+			.test('sin-html', 'No se permite HTML', value => !/<[^>]*>/.test(value || '')),
 	});
 
 	/** LISTA DE DISTRIBUCCIÓN */
@@ -241,8 +259,11 @@ const FormularioNovedad = ({ reiniciarFormulario, setBtnVolverVisible }) => {
 								<p className='text-primary texto_20_500'>Novedad empresas</p>
 							</div>
 
+							{/* TIPO / BOTÓN PATRICIA */}
+							<div className='flex flex-col xl:flex-row items-start xl:items-end gap-[12px]'>
+
 							{/** TIPO */}
-							<div className='relative max-w-[450px]'>
+							<div className='relative w-full xl:w-[450px]'>
 								<div className='flex items-end gap-[12px]'>
 									<Field name='tipo'>
 										{({ field }) => (
@@ -267,6 +288,36 @@ const FormularioNovedad = ({ reiniciarFormulario, setBtnVolverVisible }) => {
 									component='span'
 									className='text-red-500 text-sm absolute left-[12px]'
 								/>
+							</div>
+
+								<SeparadorV
+									height='60'
+									separador='0'
+								/>
+
+								{/** BOTÓN PATRICIA (mismo switch que "¿Es push?") */}
+								<div className='flex justify-center items-center gap-4 pb-[6px]'>
+									<label className='texto_12_500 text-tertiary '>
+										¿Activar botón PatricIA?
+									</label>
+									{/* 🔘 SWITCH BUTTON */}
+									<button
+										type='button'
+										onClick={() => setFieldValue('boton', !values.boton)}
+										className={`
+											relative inline-flex h-8 w-[58px] items-center rounded-full transition-colors duration-300 focus:outline-none 
+											${values.boton ? 'bg-primary' : 'bg-gray-300'}
+										`}>
+										{/* CÍRCULO QUE SE MUEVE CON TEXTO DENTRO */}
+										<span
+											className={`
+												inline-flex items-center justify-center h-6 w-6 transform rounded-full bg-white transition-transform duration-300 shadow-lg text-xs font-bold
+												${values.boton ? 'translate-x-7 text-primary' : 'translate-x-1 text-gray-500'}
+											`}>
+											{values.boton ? 'SÍ' : 'NO'}
+										</span>
+									</button>
+								</div>
 							</div>
 
 							<div className='flex flex-col'></div>
@@ -344,7 +395,7 @@ const FormularioNovedad = ({ reiniciarFormulario, setBtnVolverVisible }) => {
 													</option>
 													{iconOptions.map(option => (
 														<option key={option.value} value={option.value}>
-															{option.label} ({option.value})
+															{obtenerEmoji(option.value)} {option.label} ({option.value})
 														</option>
 													))}
 												</Select>
@@ -353,9 +404,10 @@ const FormularioNovedad = ({ reiniciarFormulario, setBtnVolverVisible }) => {
 
 										{/* PREVIEW DEL ÍCONO */}
 										<div className='flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full bg-white border-[1px] border-bg_secondary'>
-											<span className={`material-symbols-outlined ${values.icono ? 'text-primary' : 'text-bg_secondary'}`}>
-												{values.icono || 'help'}
-											</span>
+											{values.icono
+												? <span className='novedad__emoji'>{obtenerEmoji(values.icono)}</span>
+												: <span className='material-symbols-outlined text-bg_secondary'>help</span>
+											}
 										</div>
 									</div>
 
@@ -481,11 +533,117 @@ const FormularioNovedad = ({ reiniciarFormulario, setBtnVolverVisible }) => {
 										colorFondo={values.colorFondo}
 										colorBorde={values.colorBorde}
 										etiqueta={values.etiqueta.trim()}
+										boton={values.boton}
 									/>
 								</div>
 								<p className='texto_12_500 text-tertiary pl-[12px]'>
-									Sin hasta, la novedad no vence. Sin etiqueta, no se muestra el badge.
+									Sin hasta, la novedad no vence. Sin etiqueta, no se muestra el badge. El botón siempre abre el chat de PatricIA.
 								</p>
+							</div>
+
+							<SeparadorH separador='0' />
+
+							{/** TARJETA PERSONALIZADA DEL INICIO (opcional) */}
+							<div className='flex flex-col gap-[16px]'>
+
+								<div className='flex items-center gap-4'>
+									<label className='texto_12_500 text-tertiary '>
+										¿Tiene tarjeta personalizada en el Inicio?
+									</label>
+									{/* 🔘 SWITCH BUTTON */}
+									<button
+										type='button'
+										onClick={() => setFieldValue('tarjetaInicio', !values.tarjetaInicio)}
+										className={`
+											relative inline-flex h-8 w-[58px] items-center rounded-full transition-colors duration-300 focus:outline-none 
+											${values.tarjetaInicio ? 'bg-primary' : 'bg-gray-300'}
+										`}>
+										<span
+											className={`
+												inline-flex items-center justify-center h-6 w-6 transform rounded-full bg-white transition-transform duration-300 shadow-lg text-xs font-bold
+												${values.tarjetaInicio ? 'translate-x-7 text-primary' : 'translate-x-1 text-gray-500'}
+											`}>
+											{values.tarjetaInicio ? 'SÍ' : 'NO'}
+										</span>
+									</button>
+								</div>
+
+								{values.tarjetaInicio && (
+									<div className='flex flex-col xl:flex-row gap-[16px]'>
+
+										<div className='flex flex-col gap-[16px] w-full xl:w-1/2'>
+
+											{/** DISEÑO (oferta_card) */}
+											<div className='flex flex-col'>
+												<label className='texto_12_500 text-secondary pl-[12px] px-[1px]'>
+													Diseño de la tarjeta
+												</label>
+												<div className='flex flex-wrap gap-[8px]'>
+													{disenosOfertaCard.map(diseno => (
+														<button
+															key={diseno.value}
+															type='button'
+															onClick={() => setFieldValue('ofertaCard', diseno.value)}
+															className={`flex flex-col items-center gap-[4px] rounded-[8px] bg-white p-[6px] border-[2px] cursor-pointer ${values.ofertaCard === diseno.value ? 'border-secondary' : 'border-bg_secondary'}`}>
+															<span
+																className='h-[32px] w-[80px] rounded-[6px]'
+																style={{ background: diseno.fondo }}>
+															</span>
+															<span className={`texto_12_500 ${values.ofertaCard === diseno.value ? 'text-secondary' : 'text-tertiary'}`}>
+																{diseno.value} · {diseno.label}
+															</span>
+														</button>
+													))}
+												</div>
+											</div>
+
+											{/** DESCRIPCIÓN DE LA TARJETA */}
+											<div className='w-[100%] relative'>
+												<Field name='tarjetaDescripcion'>
+													{({ field, form }) => (
+														<Textarea
+															field={field}
+															label='Descripción de la tarjeta'
+															placeholder='Ej: Tenés una oportunidad para aumentar tu velocidad...'
+															rows={3}
+															onChange={(e) => form.setFieldValue(field.name, e.target.value)}
+														/>
+													)}
+												</Field>
+
+												<ErrorMessage
+													name='tarjetaDescripcion'
+													component='span'
+													className='text-red-500 text-sm absolute left-[12px]'
+												/>
+
+												<div className='flex justify-end pr-[8px] pt-[4px] items-end w-full'>
+													<span className={`texto_12_500 ${values.tarjetaDescripcion.length > maxLengthTarjeta ? 'text-red-500' : 'text-tertiary'}`}>
+														{values.tarjetaDescripcion.length}/{maxLengthTarjeta}
+													</span>
+												</div>
+											</div>
+										</div>
+
+										{/** PREVIEW CHICO DE LA TARJETA */}
+										<div className='flex flex-col gap-[4px] w-full xl:w-1/2'>
+											<label className='texto_12_500 text-secondary pl-[12px] px-[1px]'>
+												Vista previa de la tarjeta del Inicio
+											</label>
+											<div className='bg-white p-[12px] rounded-[8px] border-[1px] border-bg_secondary'>
+												<TarjetaInicio
+													titulo={values.titulo}
+													icono={values.icono}
+													descripcion={values.tarjetaDescripcion}
+													ofertaCard={values.ofertaCard}
+												/>
+											</div>
+											<p className='texto_12_500 text-tertiary pl-[12px]'>
+												Usa el mismo título e ícono de la novedad. El botón VER OFERTA es fijo y lleva a Novedades.
+											</p>
+										</div>
+									</div>
+								)}
 							</div>
 
 							<SeparadorH separador='0' />
@@ -614,6 +772,13 @@ export const PreviewNovedad = ({
 		const completeFormData = new FormData();
 
 		completeFormData.append('tipo', values.tipo);
+		completeFormData.append('boton', values.boton ? 'true' : 'false');
+
+		// Tarjeta del Inicio: si no se manda la descripción, la novedad no sale en el Inicio
+		if (values.tarjetaInicio) {
+			completeFormData.append('tarjeta_descripcion', sanitizeData(values.tarjetaDescripcion));
+			completeFormData.append('oferta_card', String(values.ofertaCard));
+		}
 		completeFormData.append('titulo', sanitizeData(values.titulo));
 		completeFormData.append('descripcion', sanitizeData(values.descripcion));
 		completeFormData.append('icono', values.icono);
@@ -682,8 +847,21 @@ export const PreviewNovedad = ({
 								colorFondo={values.colorFondo}
 								colorBorde={values.colorBorde}
 								etiqueta={etiqueta}
+								boton={values.boton}
 							/>
 						</div>
+
+						{values.tarjetaInicio && (
+							<div className='flex flex-col mt-4 gap-[8px]'>
+								<p className='texto_14_500 text-tertiary'>Tarjeta del Inicio</p>
+								<TarjetaInicio
+									titulo={values.titulo.trim()}
+									icono={values.icono}
+									descripcion={sanitizeData(values.tarjetaDescripcion)}
+									ofertaCard={values.ofertaCard}
+								/>
+							</div>
+						)}
 					</div>
 
 					{selectedListaDistribuccion &&

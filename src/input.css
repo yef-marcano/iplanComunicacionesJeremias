@@ -120,3 +120,11 @@ input:-webkit-autofill {
 html {
   overflow-y: scroll;
 }
+
+/* Emoji del ícono de novedades (igual que .novedad__emoji del portal miiplanempresas) */
+.novedad__emoji {
+  font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif;
+  font-size: 28px;
+  font-weight: normal;
+  line-height: 1;
+}

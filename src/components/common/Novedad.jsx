@@ -1,5 +1,6 @@
 import { BASE } from "env";
 
+import { TarjetaInicio } from './TarjetaInicio';
 import { TarjetaNovedad } from './TarjetaNovedad';
 
 // Valores exactos que acepta el back (create.php / listar.php)
@@ -13,6 +14,9 @@ const formatearFecha = (fecha) => {
 	if (!horaMinutos || horaMinutos === '00:00' || horaMinutos === '23:59') return dia;
 	return `${dia} ${horaMinutos}`;
 };
+
+// listar.php devuelve boton como booleano; por las dudas se acepta 1/"1"/"true"
+const tieneBoton = (valor) => valor === true || valor === 1 || valor === '1' || valor === 'true';
 
 export const Novedad = ({ index, novedad }) => {
 
@@ -42,6 +46,11 @@ export const Novedad = ({ index, novedad }) => {
 							| <p className='text-secondary texto_16_800 uppercase'> {novedad.tipo} </p>
 						</>
 					)}
+					{novedad.tarjeta_inicio && (
+						<>
+							| <p className='text-secondary texto_16_800 uppercase'> SALE EN INICIO </p>
+						</>
+					)}
 					{novedad.situacion && (
 						<>
 							| <p className='text-secondary texto_16_800 uppercase'> {novedad.situacion} </p>
@@ -59,8 +68,22 @@ export const Novedad = ({ index, novedad }) => {
 					colorFondo={novedad.color_fondo}
 					colorBorde={novedad.color_borde}
 					etiqueta={novedad.etiqueta}
+					boton={tieneBoton(novedad.boton)}
 				/>
 			</div>
+
+			{/* Tarjeta del Inicio (tarjeta_inicio: { titulo, icono, descripcion, oferta_card } o null) */}
+			{novedad.tarjeta_inicio && (
+				<div className='flex flex-col gap-[8px] mt-3'>
+					<span className='texto_14_500 text-tertiary'>Tarjeta del Inicio</span>
+					<TarjetaInicio
+						titulo={novedad.tarjeta_inicio.titulo || novedad.titulo}
+						icono={novedad.tarjeta_inicio.icono || novedad.icono}
+						descripcion={novedad.tarjeta_inicio.descripcion}
+						ofertaCard={novedad.tarjeta_inicio.oferta_card}
+					/>
+				</div>
+			)}
 
 			{csvUrl && (
 				<div className='flex items-center justify-between mt-3'>
